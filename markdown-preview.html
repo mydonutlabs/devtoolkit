@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown Preview — DevToolKit</title>
+  <meta name="description" content="Free online live Markdown editor and previewer. Write Markdown on the left, see rendered HTML on the right in real time. No sign-up required.">
+  <meta name="keywords" content="markdown editor, markdown preview, markdown to HTML, live markdown, online markdown, markdown renderer, markdown viewer">
+  <meta name="author" content="DevToolKit">
+  <meta property="og:title" content="Markdown Preview — DevToolKit">
+  <meta property="og:description" content="Live side-by-side Markdown editor with instant HTML preview. Free, client-side, no tracking.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .editor-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 500px;
+    }
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+    }
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 1rem;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+    .editor-pane:first-child { border-right: 1px solid var(--border); }
+    #mdInput {
+      flex: 1;
+      border: none;
+      border-radius: 0;
+      resize: none;
+      min-height: 450px;
+      padding: 1rem;
+      font-size: 0.875rem;
+      line-height: 1.7;
+      background: var(--bg-primary);
+    }
+    #mdInput:focus { box-shadow: none; }
+    .preview-pane {
+      flex: 1;
+      padding: 1rem 1.25rem;
+      overflow-y: auto;
+      background: var(--bg-primary);
+      max-height: 500px;
+    }
+    /* Rendered Markdown Styles */
+    .preview-pane h1 { font-size: 1.6rem; margin: 0 0 0.75rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--border); }
+    .preview-pane h2 { font-size: 1.3rem; margin: 1.25rem 0 0.5rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--border); }
+    .preview-pane h3 { font-size: 1.1rem; margin: 1rem 0 0.4rem; }
+    .preview-pane h4 { font-size: 1rem; margin: 0.8rem 0 0.3rem; }
+    .preview-pane p { margin: 0 0 0.75rem; line-height: 1.7; }
+    .preview-pane ul, .preview-pane ol { padding-left: 1.5rem; margin: 0 0 0.75rem; }
+    .preview-pane li { margin-bottom: 0.25rem; line-height: 1.6; }
+    .preview-pane code {
+      background: var(--bg-tertiary);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      color: var(--danger);
+    }
+    .preview-pane pre {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      overflow-x: auto;
+      margin: 0 0 0.75rem;
+    }
+    .preview-pane pre code {
+      background: none;
+      padding: 0;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+    }
+    .preview-pane blockquote {
+      border-left: 3px solid var(--accent);
+      margin: 0 0 0.75rem;
+      padding: 0.5rem 1rem;
+      color: var(--text-secondary);
+      background: var(--accent-bg);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+    .preview-pane blockquote p { margin-bottom: 0; }
+    .preview-pane hr { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+    .preview-pane a { color: var(--accent); text-decoration: none; }
+    .preview-pane a:hover { text-decoration: underline; }
+    .preview-pane img { max-width: 100%; border-radius: var(--radius-sm); }
+    .preview-pane table { width: 100%; border-collapse: collapse; margin: 0 0 0.75rem; font-size: 0.9rem; }
+    .preview-pane th, .preview-pane td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
+    .preview-pane th { background: var(--bg-tertiary); font-weight: 600; }
+    .preview-pane strong { font-weight: 700; }
+    .preview-pane em { font-style: italic; }
+    .preview-pane del { text-decoration: line-through; color: var(--text-muted); }
+
+    .view-tabs { display: none; }
+    @media (max-width: 768px) {
+      .editor-wrap { grid-template-columns: 1fr; }
+      .editor-pane:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+      #mdInput { min-height: 250px; }
+      .preview-pane { max-height: 400px; }
+      .view-tabs {
+        display: flex;
+        gap: 0;
+        margin-bottom: 1rem;
+      }
+      .view-tab {
+        flex: 1;
+        padding: 0.6rem;
+        text-align: center;
+        border: 1px solid var(--border);
+        background: var(--bg-tertiary);
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 500;
+        font-family: var(--font-sans);
+      }
+      .view-tab:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+      .view-tab:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+      .view-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    }
+  </style>
+</head>
+<body>
+  <header class="dtk-header">
+    <a href="index.html" class="dtk-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      DevToolKit
+    </a>
+    <div class="dtk-header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="dtk-container">
+    <h1>Markdown Preview</h1>
+    <p class="subtitle">Write Markdown on the left, see rendered HTML on the right — live as you type.</p>
+
+    <div class="btn-group mb-2">
+      <button class="btn btn-secondary" onclick="copyHtml()">Copy HTML</button>
+      <button class="btn btn-secondary" onclick="copyMarkdown()">Copy Markdown</button>
+      <button class="btn btn-danger" onclick="clearEditor()">Clear</button>
+    </div>
+
+    <div class="view-tabs">
+      <button class="view-tab active" onclick="showPane('editor')">Editor</button>
+      <button class="view-tab" onclick="showPane('preview')">Preview</button>
+    </div>
+
+    <div class="editor-wrap" id="editorWrap">
+      <div class="editor-pane" id="editorPane">
+        <div class="pane-header">
+          <span>Markdown</span>
+          <span id="lineInfo" style="font-family: var(--font-mono); font-weight:400; text-transform:none;">Ln 1, Col 1</span>
+        </div>
+        <textarea id="mdInput" spellcheck="false" placeholder="# Start writing Markdown here..."></textarea>
+      </div>
+      <div class="editor-pane" id="previewPane">
+        <div class="pane-header"><span>Preview</span></div>
+        <div class="preview-pane" id="preview"></div>
+      </div>
+    </div>
+
+    <div class="status-bar mt-2">
+      <span>Words: <strong id="wordCount">0</strong></span>
+      <span>Characters: <strong id="charCount">0</strong></span>
+      <span>Lines: <strong id="lineCount">0</strong></span>
+    </div>
+
+    <div class="info-section">
+      <h2>How to Use</h2>
+      <ul>
+        <li>Write or paste <strong>Markdown</strong> in the left panel — the preview updates instantly.</li>
+        <li>Supports <strong>headings, bold, italic, strikethrough, links, images, lists, blockquotes, code blocks, tables,</strong> and <strong>horizontal rules</strong>.</li>
+        <li>Click <strong>Copy HTML</strong> to copy the rendered HTML source, or <strong>Copy Markdown</strong> for the raw text.</li>
+        <li>On mobile, use the <strong>Editor/Preview</strong> tabs to switch between panels.</li>
+      </ul>
+    </div>
+    <div class="info-section">
+      <h2>About This Tool</h2>
+      <p>Markdown is a lightweight markup language created by John Gruber in 2004. It's the standard for README files, documentation, blogs, and developer notes. This tool includes a built-in Markdown parser written in pure JavaScript — no external libraries. It handles all common Markdown syntax including GFM (GitHub Flavored Markdown) extensions like tables and strikethrough. Everything runs in your browser.</p>
+    </div>
+  </div>
+
+  <footer class="dtk-footer"><p><a href="index.html">← Back to DevToolKit</a></p></footer>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');const n=c==='dark'?'light':'dark';h.setAttribute('data-theme',n);localStorage.setItem('dtk-theme',n);}
+    (function(){const s=localStorage.getItem('dtk-theme');if(s)document.documentElement.setAttribute('data-theme',s);})();
+    function showToast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.className='toast toast-'+t+' show';setTimeout(()=>e.classList.remove('show'),2500);}
+
+    // ── Simple Markdown Parser ──
+    function parseMarkdown(md) {
+      let html = '';
+      const lines = md.split('\n');
+      let i = 0;
+      let inList = false;
+      let listType = '';
+      let inCodeBlock = false;
+      let codeContent = '';
+
+      function escapeHtml(s) {
+        return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+
+      function inline(text) {
+        // Images
+        text = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">');
+        // Links
+        text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+        // Bold + Italic
+        text = text.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+        text = text.replace(/___(.+?)___/g, '<strong><em>$1</em></strong>');
+        // Bold
+        text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        text = text.replace(/__(.+?)__/g, '<strong>$1</strong>');
+        // Italic
+        text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+        text = text.replace(/_(.+?)_/g, '<em>$1</em>');
+        // Strikethrough
+        text = text.replace(/~~(.+?)~~/g, '<del>$1</del>');
+        // Inline code
+        text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+        return text;
+      }
+
+      function closeList() {
+        if (inList) {
+          html += listType === 'ul' ? '</ul>\n' : '</ol>\n';
+          inList = false;
+          listType = '';
+        }
+      }
+
+      while (i < lines.length) {
+        const line = lines[i];
+
+        // Code blocks
+        if (line.trim().startsWith('```')) {
+          if (inCodeBlock) {
+            html += '<pre><code>' + escapeHtml(codeContent.slice(0, -1)) + '</code></pre>\n';
+            codeContent = '';
+            inCodeBlock = false;
+          } else {
+            closeList();
+            inCodeBlock = true;
+          }
+          i++;
+          continue;
+        }
+        if (inCodeBlock) {
+          codeContent += line + '\n';
+          i++;
+          continue;
+        }
+
+        // Blank line
+        if (line.trim() === '') {
+          closeList();
+          i++;
+          continue;
+        }
+
+        // Headings
+        const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+        if (headingMatch) {
+          closeList();
+          const level = headingMatch[1].length;
+          html += `<h${level}>${inline(headingMatch[2])}</h${level}>\n`;
+          i++;
+          continue;
+        }
+
+        // Horizontal rule
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(line.trim())) {
+          closeList();
+          html += '<hr>\n';
+          i++;
+          continue;
+        }
+
+        // Blockquote
+        if (line.trim().startsWith('> ')) {
+          closeList();
+          let quoteLines = [];
+          while (i < lines.length && lines[i].trim().startsWith('> ')) {
+            quoteLines.push(lines[i].trim().slice(2));
+            i++;
+          }
+          html += '<blockquote><p>' + inline(quoteLines.join(' ')) + '</p></blockquote>\n';
+          continue;
+        }
+
+        // Table
+        if (line.includes('|') && i + 1 < lines.length && /^\s*\|?[\s\-:|]+\|/.test(lines[i + 1])) {
+          closeList();
+          const headerCells = line.split('|').map(c => c.trim()).filter(c => c !== '');
+          i += 2; // skip header and separator
+          html += '<table><thead><tr>';
+          headerCells.forEach(c => html += `<th>${inline(c)}</th>`);
+          html += '</tr></thead><tbody>\n';
+          while (i < lines.length && lines[i].includes('|') && lines[i].trim() !== '') {
+            const cells = lines[i].split('|').map(c => c.trim()).filter(c => c !== '');
+            html += '<tr>';
+            cells.forEach(c => html += `<td>${inline(c)}</td>`);
+            html += '</tr>\n';
+            i++;
+          }
+          html += '</tbody></table>\n';
+          continue;
+        }
+
+        // Unordered list
+        const ulMatch = line.match(/^(\s*)[*\-+]\s+(.+)$/);
+        if (ulMatch) {
+          if (!inList || listType !== 'ul') {
+            closeList();
+            html += '<ul>\n';
+            inList = true;
+            listType = 'ul';
+          }
+          html += `<li>${inline(ulMatch[2])}</li>\n`;
+          i++;
+          continue;
+        }
+
+        // Ordered list
+        const olMatch = line.match(/^(\s*)\d+\.\s+(.+)$/);
+        if (olMatch) {
+          if (!inList || listType !== 'ol') {
+            closeList();
+            html += '<ol>\n';
+            inList = true;
+            listType = 'ol';
+          }
+          html += `<li>${inline(olMatch[2])}</li>\n`;
+          i++;
+          continue;
+        }
+
+        // Paragraph
+        closeList();
+        let paraLines = [line];
+        while (i + 1 < lines.length && lines[i + 1].trim() !== '' && !lines[i + 1].match(/^(#{1,6}\s|[*\-+]\s|\d+\.\s|>|```|---|\*\*\*|___)/) && !lines[i + 1].includes('|')) {
+          i++;
+          paraLines.push(lines[i]);
+        }
+        html += `<p>${inline(paraLines.join(' '))}</p>\n`;
+        i++;
+      }
+
+      closeList();
+      if (inCodeBlock) {
+        html += '<pre><code>' + escapeHtml(codeContent) + '</code></pre>\n';
+      }
+
+      return html;
+    }
+
+    // ── Editor Logic ──
+    const input = document.getElementById('mdInput');
+    const preview = document.getElementById('preview');
+
+    const defaultMd = `# Welcome to Markdown Preview
+
+This is a **live** markdown editor. Start typing on the left!
+
+## Features
+
+- **Bold**, *italic*, and ~~strikethrough~~ text
+- [Links](https://example.com) and images
+- Ordered and unordered lists
+- Code blocks with syntax highlighting
+
+### Code Example
+
+\`\`\`
+function hello() {
+  console.log("Hello, World!");
+}
+\`\`\`
+
+> Blockquotes look great for callouts and notes.
+
+### Table Example
+
+| Feature | Status |
+|---------|--------|
+| Headings | ✅ |
+| Lists | ✅ |
+| Code | ✅ |
+| Tables | ✅ |
+
+---
+
+Happy writing! ✍️`;
+
+    function render() {
+      const md = input.value;
+      preview.innerHTML = parseMarkdown(md);
+      // Stats
+      const trimmed = md.trim();
+      const words = trimmed.length === 0 ? 0 : trimmed.split(/\s+/).length;
+      document.getElementById('wordCount').textContent = words;
+      document.getElementById('charCount').textContent = md.length;
+      document.getElementById('lineCount').textContent = md.split('\n').length;
+    }
+
+    input.value = defaultMd;
+    render();
+
+    input.addEventListener('input', render);
+    input.addEventListener('keyup', updateCursor);
+    input.addEventListener('click', updateCursor);
+
+    function updateCursor() {
+      const val = input.value;
+      const pos = input.selectionStart;
+      const before = val.substring(0, pos);
+      const lines = before.split('\n');
+      const ln = lines.length;
+      const col = lines[lines.length - 1].length + 1;
+      document.getElementById('lineInfo').textContent = `Ln ${ln}, Col ${col}`;
+    }
+
+    function copyHtml() {
+      const html = parseMarkdown(input.value);
+      navigator.clipboard.writeText(html).then(() => showToast('HTML copied!'));
+    }
+
+    function copyMarkdown() {
+      navigator.clipboard.writeText(input.value).then(() => showToast('Markdown copied!'));
+    }
+
+    function clearEditor() {
+      input.value = '';
+      render();
+    }
+
+    // Mobile tabs
+    function showPane(which) {
+      const tabs = document.querySelectorAll('.view-tab');
+      tabs[0].classList.toggle('active', which === 'editor');
+      tabs[1].classList.toggle('active', which === 'preview');
+      document.getElementById('editorPane').style.display = which === 'editor' ? '' : 'none';
+      document.getElementById('previewPane').style.display = which === 'preview' ? '' : 'none';
+    }
+
+    // Handle tab key for indentation
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = this.selectionStart;
+        const end = this.selectionEnd;
+        this.value = this.value.substring(0, start) + '  ' + this.value.substring(end);
+        this.selectionStart = this.selectionEnd = start + 2;
+        render();
+      }
+    });
+  </script>
+</body>
+</html>

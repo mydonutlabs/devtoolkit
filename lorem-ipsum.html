@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lorem Ipsum Generator — DevToolKit</title>
+  <meta name="description" content="Free online Lorem Ipsum placeholder text generator. Generate paragraphs, sentences, or words of classic Latin dummy text for your designs and layouts.">
+  <meta name="keywords" content="lorem ipsum generator, placeholder text, dummy text, filler text, lipsum, design text, web development">
+  <meta name="author" content="DevToolKit">
+  <meta property="og:title" content="Lorem Ipsum Generator — DevToolKit">
+  <meta property="og:description" content="Generate configurable placeholder text by paragraphs, sentences, or words. Free, client-side, no tracking.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .config-row {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .config-row .form-group { margin-bottom: 0; flex: 1; min-width: 140px; }
+    .config-row input[type="number"] { max-width: 120px; }
+    .output-area {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--text-primary);
+      min-height: 200px;
+      max-height: 600px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .output-area p { margin-bottom: 1rem; }
+    .output-area p:last-child { margin-bottom: 0; }
+    .checkbox-row { display: flex; align-items: center; gap: 0.5rem; }
+    .checkbox-row input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+    .checkbox-row label { margin-bottom: 0; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="dtk-header">
+    <a href="index.html" class="dtk-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      DevToolKit
+    </a>
+    <div class="dtk-header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="dtk-container narrow">
+    <h1>Lorem Ipsum Generator</h1>
+    <p class="subtitle">Generate classic placeholder text for your designs and layouts.</p>
+
+    <div class="config-row">
+      <div class="form-group">
+        <label for="count">Amount</label>
+        <input type="number" id="count" value="3" min="1" max="100">
+      </div>
+      <div class="form-group">
+        <label for="unit">Unit</label>
+        <select id="unit">
+          <option value="paragraphs">Paragraphs</option>
+          <option value="sentences">Sentences</option>
+          <option value="words">Words</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="checkbox-row">
+          <input type="checkbox" id="startClassic" checked>
+          <label for="startClassic">Start with "Lorem ipsum dolor sit amet..."</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group mb-2">
+      <button class="btn btn-primary" onclick="generate()">Generate</button>
+      <button class="btn btn-secondary" onclick="copyOutput()">Copy Text</button>
+      <button class="btn btn-danger" onclick="clearOutput()">Clear</button>
+    </div>
+
+    <div id="output" class="output-area">Click "Generate" to create placeholder text.</div>
+
+    <div class="status-bar mt-2">
+      <span>Words: <strong id="wordCount">0</strong></span>
+      <span>Characters: <strong id="charCount">0</strong></span>
+      <span>Paragraphs: <strong id="paraCount">0</strong></span>
+    </div>
+
+    <div class="info-section">
+      <h2>How to Use</h2>
+      <ul>
+        <li>Set the <strong>Amount</strong> — how many units of text you want (1–100).</li>
+        <li>Choose the <strong>Unit</strong> — paragraphs, sentences, or individual words.</li>
+        <li>Check <strong>"Start with Lorem ipsum..."</strong> to begin with the classic opening phrase.</li>
+        <li>Click <strong>Generate</strong> to create the text, then <strong>Copy Text</strong> to copy it to your clipboard.</li>
+      </ul>
+    </div>
+    <div class="info-section">
+      <h2>About This Tool</h2>
+      <p>Lorem Ipsum is dummy text used in the printing and typesetting industry since the 1500s. It originates from sections 1.10.32 and 1.10.33 of Cicero's <em>De Finibus Bonorum et Malorum</em> (45 BC). Designers and developers use it as placeholder content to demonstrate layouts without being distracted by readable text. This generator runs entirely in your browser — no server calls, no tracking.</p>
+    </div>
+  </div>
+
+  <footer class="dtk-footer"><p><a href="index.html">← Back to DevToolKit</a></p></footer>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');const n=c==='dark'?'light':'dark';h.setAttribute('data-theme',n);localStorage.setItem('dtk-theme',n);}
+    (function(){const s=localStorage.getItem('dtk-theme');if(s)document.documentElement.setAttribute('data-theme',s);})();
+    function showToast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.className='toast toast-'+t+' show';setTimeout(()=>e.classList.remove('show'),2500);}
+
+    const LOREM_WORDS = [
+      'lorem','ipsum','dolor','sit','amet','consectetur','adipiscing','elit','sed','do',
+      'eiusmod','tempor','incididunt','ut','labore','et','dolore','magna','aliqua','enim',
+      'ad','minim','veniam','quis','nostrud','exercitation','ullamco','laboris','nisi',
+      'aliquip','ex','ea','commodo','consequat','duis','aute','irure','in','reprehenderit',
+      'voluptate','velit','esse','cillum','fugiat','nulla','pariatur','excepteur','sint',
+      'occaecat','cupidatat','non','proident','sunt','culpa','qui','officia','deserunt',
+      'mollit','anim','id','est','laborum','ac','accumsan','pellentesque','habitant',
+      'morbi','tristique','senectus','netus','malesuada','fames','turpis','egestas',
+      'maecenas','pharetra','convallis','posuere','leo','urna','molestie','at','elementum',
+      'eu','facilisis','volutpat','odio','facilisi','cras','fermentum','iaculis','arcu',
+      'viverra','nam','vitae','vel','ante','primis','faucibus','orci','luctus','ultrices',
+      'cubilia','curae','diam','blandit','massa','erat','varius','dapibus','bibendum',
+      'auctor','integer','feugiat','scelerisque','sapien','nec','sagittis','vulputate',
+      'semper','porta','lectus','tortor','condimentum','lacinia','quas','suspendisse',
+      'potenti','proin','libero','nunc','consequuntur','pulvinar','neque','ornare','aenean',
+      'euismod','lacus','praesent','gravida','dignissim','quisque','mattis','pretium',
+      'nihil','donec','tincidunt','lobortis','felis','imperdiet','purus','quam','mi',
+      'fusce','risus','vivamus','augue','hac','habitasse','platea','dictumst','etiam',
+      'justo','eget','fringilla','hendrerit','ullamcorper','suscipit','interdum','nisl',
+      'aliquet','dui','nisi','veritatis','curabitur','sodales','ligula','metus','rhoncus',
+      'maximus','placerat','dictum','venenatis','finibus','vestibulum','aliquam','phasellus',
+      'laoreet','tempus','sollicitudin','magnis','dis','parturient','montes','nascetur',
+      'ridiculus','mus','mauris','ipsum','convallis','tellus','id','interdum'
+    ];
+
+    const CLASSIC_OPENING = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.';
+
+    function randomWord() {
+      return LOREM_WORDS[Math.floor(Math.random() * LOREM_WORDS.length)];
+    }
+
+    function generateSentence(minWords, maxWords) {
+      const len = minWords + Math.floor(Math.random() * (maxWords - minWords + 1));
+      const words = [];
+      for (let i = 0; i < len; i++) words.push(randomWord());
+      words[0] = words[0][0].toUpperCase() + words[0].slice(1);
+      // Insert comma randomly
+      if (len > 6 && Math.random() > 0.5) {
+        const pos = 2 + Math.floor(Math.random() * (len - 4));
+        words[pos] = words[pos] + ',';
+      }
+      return words.join(' ') + '.';
+    }
+
+    function generateParagraph(numSentences) {
+      const count = numSentences || (3 + Math.floor(Math.random() * 5));
+      const sentences = [];
+      for (let i = 0; i < count; i++) sentences.push(generateSentence(5, 15));
+      return sentences.join(' ');
+    }
+
+    function generate() {
+      const count = Math.max(1, Math.min(100, parseInt(document.getElementById('count').value) || 3));
+      const unit = document.getElementById('unit').value;
+      const startClassic = document.getElementById('startClassic').checked;
+      let result = '';
+
+      if (unit === 'paragraphs') {
+        const paragraphs = [];
+        for (let i = 0; i < count; i++) {
+          paragraphs.push(generateParagraph());
+        }
+        if (startClassic) {
+          paragraphs[0] = CLASSIC_OPENING + ' ' + paragraphs[0];
+        }
+        result = paragraphs.join('\n\n');
+      } else if (unit === 'sentences') {
+        const sentences = [];
+        for (let i = 0; i < count; i++) {
+          sentences.push(generateSentence(5, 15));
+        }
+        if (startClassic) {
+          sentences[0] = CLASSIC_OPENING;
+        }
+        result = sentences.join(' ');
+      } else {
+        const words = [];
+        for (let i = 0; i < count; i++) words.push(randomWord());
+        if (startClassic && count >= 2) {
+          const classicWords = 'lorem ipsum'.split(' ');
+          for (let i = 0; i < Math.min(classicWords.length, count); i++) {
+            words[i] = classicWords[i];
+          }
+        }
+        result = words.join(' ');
+      }
+
+      const output = document.getElementById('output');
+      output.textContent = result;
+
+      // Update stats
+      const text = result.trim();
+      const wordArr = text.split(/\s+/).filter(w => w.length > 0);
+      document.getElementById('wordCount').textContent = wordArr.length;
+      document.getElementById('charCount').textContent = text.length;
+      document.getElementById('paraCount').textContent = text.split(/\n\s*\n/).filter(p => p.trim().length > 0).length;
+    }
+
+    function copyOutput() {
+      const text = document.getElementById('output').textContent;
+      if (!text || text === 'Click "Generate" to create placeholder text.') return;
+      navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!'));
+    }
+
+    function clearOutput() {
+      document.getElementById('output').textContent = 'Click "Generate" to create placeholder text.';
+      document.getElementById('wordCount').textContent = '0';
+      document.getElementById('charCount').textContent = '0';
+      document.getElementById('paraCount').textContent = '0';
+    }
+
+    // Auto-generate on load
+    generate();
+  </script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word & Character Counter — DevToolKit</title>
+  <meta name="description" content="Free online word counter and character counter. Count words, characters, sentences, paragraphs, and estimate reading and speaking time instantly.">
+  <meta name="keywords" content="word counter, character counter, sentence counter, paragraph counter, reading time, speaking time, text analysis, online tool">
+  <meta name="author" content="DevToolKit">
+  <meta property="og:title" content="Word & Character Counter — DevToolKit">
+  <meta property="og:description" content="Count words, characters, sentences, paragraphs with reading and speaking time estimates. Free and client-side.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-card .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      line-height: 1.2;
+    }
+    .stat-card .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.25rem;
+    }
+    #textInput {
+      min-height: 300px;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    .top-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .top-word {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .top-word .word-count {
+      color: var(--accent);
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+    .density-section { margin-top: 1.5rem; }
+    .density-section h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <header class="dtk-header">
+    <a href="index.html" class="dtk-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      DevToolKit
+    </a>
+    <div class="dtk-header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="dtk-container narrow">
+    <h1>Word & Character Counter</h1>
+    <p class="subtitle">Analyze your text — words, characters, sentences, paragraphs, reading & speaking time.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="words">0</div>
+        <div class="stat-label">Words</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="chars">0</div>
+        <div class="stat-label">Characters</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="charsNoSpace">0</div>
+        <div class="stat-label">Chars (no spaces)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="sentences">0</div>
+        <div class="stat-label">Sentences</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="paragraphs">0</div>
+        <div class="stat-label">Paragraphs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="readTime">0s</div>
+        <div class="stat-label">Reading Time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="speakTime">0s</div>
+        <div class="stat-label">Speaking Time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="avgWordLen">0</div>
+        <div class="stat-label">Avg Word Length</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="textInput">Paste or type your text below</label>
+      <textarea id="textInput" placeholder="Start typing or paste your text here to see real-time statistics..." spellcheck="true"></textarea>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="copyStats()">Copy Stats</button>
+      <button class="btn btn-danger" onclick="clearText()">Clear</button>
+    </div>
+
+    <div class="density-section" id="densitySection" style="display:none;">
+      <h3>Top Words</h3>
+      <div class="top-words" id="topWords"></div>
+    </div>
+
+    <div class="info-section">
+      <h2>How to Use</h2>
+      <ul>
+        <li>Type or paste text into the text area — all stats update in real time.</li>
+        <li>View counts for <strong>words, characters, sentences, paragraphs</strong> at a glance.</li>
+        <li><strong>Reading time</strong> is estimated at 238 words per minute (average adult).</li>
+        <li><strong>Speaking time</strong> is estimated at 150 words per minute (presentation pace).</li>
+        <li>The <strong>Top Words</strong> section shows your most frequently used words.</li>
+        <li>Click <strong>Copy Stats</strong> to copy all statistics to your clipboard.</li>
+      </ul>
+    </div>
+    <div class="info-section">
+      <h2>About This Tool</h2>
+      <p>Whether you're writing a blog post, preparing a speech, or checking assignment word limits, this tool provides instant text analysis. Reading time is based on research showing average adults read approximately 238 words per minute. Speaking time assumes a presentation pace of about 150 WPM. All processing is done in your browser — your text is never sent anywhere.</p>
+    </div>
+  </div>
+
+  <footer class="dtk-footer"><p><a href="index.html">← Back to DevToolKit</a></p></footer>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');const n=c==='dark'?'light':'dark';h.setAttribute('data-theme',n);localStorage.setItem('dtk-theme',n);}
+    (function(){const s=localStorage.getItem('dtk-theme');if(s)document.documentElement.setAttribute('data-theme',s);})();
+    function showToast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.className='toast toast-'+t+' show';setTimeout(()=>e.classList.remove('show'),2500);}
+
+    function formatTime(seconds) {
+      if (seconds < 60) return Math.ceil(seconds) + 's';
+      const m = Math.floor(seconds / 60);
+      const s = Math.ceil(seconds % 60);
+      return s > 0 ? `${m}m ${s}s` : `${m}m`;
+    }
+
+    function analyze() {
+      const text = document.getElementById('textInput').value;
+      const trimmed = text.trim();
+
+      // Words
+      const wordArr = trimmed.length === 0 ? [] : trimmed.split(/\s+/).filter(w => w.length > 0);
+      const wordCount = wordArr.length;
+
+      // Characters
+      const charCount = text.length;
+      const charNoSpace = text.replace(/\s/g, '').length;
+
+      // Sentences (split on .!? followed by space or end)
+      const sentenceCount = trimmed.length === 0 ? 0 : (trimmed.match(/[.!?]+(\s|$)/g) || []).length || (trimmed.length > 0 ? 1 : 0);
+
+      // Paragraphs
+      const paraCount = trimmed.length === 0 ? 0 : trimmed.split(/\n\s*\n/).filter(p => p.trim().length > 0).length || (trimmed.length > 0 ? 1 : 0);
+
+      // Reading & speaking time
+      const readSeconds = wordCount / (238 / 60);
+      const speakSeconds = wordCount / (150 / 60);
+
+      // Avg word length
+      const avgLen = wordCount > 0 ? (wordArr.reduce((sum, w) => sum + w.replace(/[^a-zA-Z0-9]/g, '').length, 0) / wordCount).toFixed(1) : 0;
+
+      // Update UI
+      document.getElementById('words').textContent = wordCount;
+      document.getElementById('chars').textContent = charCount;
+      document.getElementById('charsNoSpace').textContent = charNoSpace;
+      document.getElementById('sentences').textContent = sentenceCount;
+      document.getElementById('paragraphs').textContent = paraCount;
+      document.getElementById('readTime').textContent = formatTime(readSeconds);
+      document.getElementById('speakTime').textContent = formatTime(speakSeconds);
+      document.getElementById('avgWordLen').textContent = avgLen;
+
+      // Top words
+      const section = document.getElementById('densitySection');
+      const container = document.getElementById('topWords');
+      if (wordCount >= 3) {
+        const freq = {};
+        const stopWords = new Set(['the','a','an','is','are','was','were','be','been','being','have','has','had','do','does','did','will','would','shall','should','can','could','may','might','must','and','but','or','nor','for','yet','so','in','on','at','to','of','by','with','from','as','into','it','its','i','me','my','we','our','you','your','he','him','his','she','her','they','them','their','this','that','these','those','not','no']);
+        wordArr.forEach(w => {
+          const clean = w.toLowerCase().replace(/[^a-z0-9'-]/g, '');
+          if (clean.length > 1 && !stopWords.has(clean)) {
+            freq[clean] = (freq[clean] || 0) + 1;
+          }
+        });
+        const sorted = Object.entries(freq).sort((a,b) => b[1] - a[1]).slice(0, 10);
+        if (sorted.length > 0) {
+          section.style.display = '';
+          container.innerHTML = sorted.map(([word, count]) =>
+            `<span class="top-word">${word} <span class="word-count">×${count}</span></span>`
+          ).join('');
+        } else {
+          section.style.display = 'none';
+        }
+      } else {
+        section.style.display = 'none';
+      }
+    }
+
+    function clearText() {
+      document.getElementById('textInput').value = '';
+      analyze();
+    }
+
+    function copyStats() {
+      const stats = [
+        `Words: ${document.getElementById('words').textContent}`,
+        `Characters: ${document.getElementById('chars').textContent}`,
+        `Characters (no spaces): ${document.getElementById('charsNoSpace').textContent}`,
+        `Sentences: ${document.getElementById('sentences').textContent}`,
+        `Paragraphs: ${document.getElementById('paragraphs').textContent}`,
+        `Reading Time: ${document.getElementById('readTime').textContent}`,
+        `Speaking Time: ${document.getElementById('speakTime').textContent}`,
+        `Avg Word Length: ${document.getElementById('avgWordLen').textContent}`
+      ].join('\n');
+      navigator.clipboard.writeText(stats).then(() => showToast('Stats copied!'));
+    }
+
+    document.getElementById('textInput').addEventListener('input', analyze);
+    analyze();
+  </script>
+</body>
+</html>

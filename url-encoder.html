@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Encoder/Decoder — DevToolKit</title>
+  <meta name="description" content="Free online URL encoder and decoder. Encode special characters for URLs or decode percent-encoded strings. Supports encodeURIComponent and encodeURI.">
+  <meta name="keywords" content="URL encoder, URL decoder, percent encoding, URI encoder, encodeURIComponent, URL escape, online URL tool">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .mode-tabs { display: flex; gap: 0; margin-bottom: 1rem; }
+    .mode-tab {
+      padding: 0.6rem 1.5rem; border: 1px solid var(--border); background: var(--bg-tertiary);
+      color: var(--text-secondary); cursor: pointer; font-size: 0.875rem; font-weight: 500;
+      transition: all var(--transition); font-family: var(--font-sans);
+    }
+    .mode-tab:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+    .mode-tab:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .io-grid textarea { min-height: 200px; }
+    .opt-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .opt-row label { margin-bottom: 0; display: flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: 0.85rem; }
+    @media (max-width: 768px) { .io-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="dtk-header">
+    <a href="index.html" class="dtk-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      DevToolKit
+    </a>
+    <div class="dtk-header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="dtk-container narrow">
+    <h1>URL Encoder / Decoder</h1>
+    <p class="subtitle">Encode special characters for URLs or decode percent-encoded strings.</p>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="setMode('encode')">Encode</button>
+      <button class="mode-tab" onclick="setMode('decode')">Decode</button>
+    </div>
+
+    <div class="opt-row">
+      <label><input type="radio" name="encType" value="component" checked onchange="convert()"> encodeURIComponent</label>
+      <label><input type="radio" name="encType" value="uri" onchange="convert()"> encodeURI</label>
+      <label><input type="checkbox" id="encodePlus" onchange="convert()"> Spaces as +</label>
+    </div>
+
+    <div class="io-grid">
+      <div>
+        <label id="inputLabel">Plain Text</label>
+        <textarea id="input" placeholder="https://example.com/search?q=hello world&lang=en" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <label id="outputLabel">Encoded URL</label>
+        <textarea id="output" readonly spellcheck="false"></textarea>
+      </div>
+    </div>
+
+    <div id="error" class="error-msg hidden mt-1"></div>
+
+    <div class="btn-group mt-2">
+      <button class="btn btn-primary" onclick="convert()">Convert</button>
+      <button class="btn btn-secondary" onclick="copyOutput()">Copy Output</button>
+      <button class="btn btn-secondary" onclick="swapFields()">⇄ Swap</button>
+      <button class="btn btn-danger" onclick="clearAll()">Clear</button>
+    </div>
+
+    <div class="info-section">
+      <h2>How to Use</h2>
+      <ul>
+        <li>Choose <strong>Encode</strong> or <strong>Decode</strong> mode.</li>
+        <li>Select encoding type: <strong>encodeURIComponent</strong> (for query parameters) or <strong>encodeURI</strong> (for full URLs preserving /:?#&= characters).</li>
+        <li>Check <strong>Spaces as +</strong> for application/x-www-form-urlencoded format.</li>
+        <li>Type or paste text — conversion is real-time.</li>
+      </ul>
+    </div>
+    <div class="info-section">
+      <h2>About This Tool</h2>
+      <p>URL encoding (percent-encoding) replaces unsafe characters with <code>%</code> followed by two hex digits. It's essential for constructing valid URLs with special characters, query strings, and form data. This tool supports both <code>encodeURIComponent()</code> (encodes everything except unreserved characters) and <code>encodeURI()</code> (preserves URL structure characters like <code>://</code>, <code>?</code>, <code>#</code>).</p>
+    </div>
+  </div>
+
+  <footer class="dtk-footer"><p><a href="index.html">← Back to DevToolKit</a></p></footer>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');const n=c==='dark'?'light':'dark';h.setAttribute('data-theme',n);localStorage.setItem('dtk-theme',n);}
+    (function(){const s=localStorage.getItem('dtk-theme');if(s)document.documentElement.setAttribute('data-theme',s);})();
+    function showToast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.className='toast toast-'+t+' show';setTimeout(()=>e.classList.remove('show'),2500);}
+
+    let mode = 'encode';
+
+    function setMode(m) {
+      mode = m;
+      document.querySelectorAll('.mode-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&m==='encode')||(i===1&&m==='decode')));
+      document.getElementById('inputLabel').textContent = m==='encode' ? 'Plain Text' : 'Encoded URL';
+      document.getElementById('outputLabel').textContent = m==='encode' ? 'Encoded URL' : 'Decoded Text';
+      convert();
+    }
+
+    function getEncType() { return document.querySelector('input[name="encType"]:checked').value; }
+    function usePlus() { return document.getElementById('encodePlus').checked; }
+
+    function convert() {
+      const input = document.getElementById('input').value;
+      const output = document.getElementById('output');
+      const error = document.getElementById('error');
+      error.classList.add('hidden');
+      if (!input) { output.value = ''; return; }
+      try {
+        let result;
+        if (mode === 'encode') {
+          const encFn = getEncType() === 'component' ? encodeURIComponent : encodeURI;
+          result = encFn(input);
+          if (usePlus()) result = result.replace(/%20/g, '+');
+        } else {
+          let decoded = input;
+          if (usePlus()) decoded = decoded.replace(/\+/g, '%20');
+          const decFn = getEncType() === 'component' ? decodeURIComponent : decodeURI;
+          result = decFn(decoded);
+        }
+        output.value = result;
+      } catch (e) {
+        output.value = '';
+        error.textContent = '✕ ' + e.message;
+        error.classList.remove('hidden');
+      }
+    }
+
+    function copyOutput() {
+      const t = document.getElementById('output').value;
+      if (!t) return;
+      navigator.clipboard.writeText(t).then(() => showToast('Copied!'));
+    }
+
+    function swapFields() {
+      document.getElementById('input').value = document.getElementById('output').value;
+      setMode(mode === 'encode' ? 'decode' : 'encode');
+    }
+
+    function clearAll() {
+      document.getElementById('input').value = '';
+      document.getElementById('output').value = '';
+      document.getElementById('error').classList.add('hidden');
+    }
+
+    document.getElementById('input').addEventListener('input', convert);
+  </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON Formatter & Validator — DevToolKit</title>
+  <meta name="description" content="Free online JSON formatter and validator. Paste your JSON to beautify, format, validate, and minify with syntax highlighting and error detection.">
+  <meta name="keywords" content="JSON formatter, JSON validator, JSON beautifier, JSON minifier, pretty print JSON, online JSON tool">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .editor-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; min-height: 400px; }
+    .editor-pane { display: flex; flex-direction: column; }
+    .editor-pane textarea { flex: 1; min-height: 350px; font-size: 0.85rem; tab-size: 2; }
+    .output-pre {
+      flex: 1; min-height: 350px; font-size: 0.85rem; overflow: auto;
+      background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 1rem; font-family: var(--font-mono); white-space: pre-wrap; word-break: break-all; line-height: 1.6;
+    }
+    .syn-key { color: #79c0ff; }
+    .syn-str { color: #a5d6ff; }
+    .syn-num { color: #f0883e; }
+    .syn-bool { color: #ff7b72; }
+    .syn-null { color: #8b949e; }
+    .error-msg { color: var(--danger); background: var(--danger-bg); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-top: 0.5rem; font-family: var(--font-mono); font-size: 0.85rem; }
+    .stats { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; }
+    @media (max-width: 768px) { .editor-wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="dtk-header">
+    <a href="index.html" class="dtk-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      DevToolKit
+    </a>
+    <div class="dtk-header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="dtk-container">
+    <h1>JSON Formatter & Validator</h1>
+    <p class="subtitle">Paste JSON to format, validate, and beautify with syntax highlighting.</p>
+
+    <div class="btn-group mb-2">
+      <button class="btn btn-primary" onclick="formatJSON()">Format</button>
+      <button class="btn btn-secondary" onclick="minifyJSON()">Minify</button>
+      <button class="btn btn-secondary" onclick="copyOutput()">Copy Output</button>
+      <button class="btn btn-danger" onclick="clearAll()">Clear</button>
+      <select id="indent" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;">
+        <option value="2">2 Spaces</option>
+        <option value="4">4 Spaces</option>
+        <option value="\t">Tab</option>
+      </select>
+    </div>
+
+    <div class="editor-wrap">
+      <div class="editor-pane">
+        <label>Input</label>
+        <textarea id="input" placeholder='Paste your JSON here...\n\n{"example": "value", "numbers": [1, 2, 3]}' spellcheck="false"></textarea>
+      </div>
+      <div class="editor-pane">
+        <label>Output <span id="status"></span></label>
+        <div id="output" class="output-pre"></div>
+      </div>
+    </div>
+
+    <div id="error" class="error-msg hidden"></div>
+    <div id="stats" class="stats"></div>
+
+    <div class="info-section">
+      <h2>How to Use</h2>
+      <ul>
+        <li>Paste or type your JSON into the input panel on the left.</li>
+        <li>Click <strong>Format</strong> to pretty-print with syntax highlighting, or <strong>Minify</strong> to compress.</li>
+        <li>Use the indent dropdown to switch between 2 spaces, 4 spaces, or tabs.</li>
+        <li>Click <strong>Copy Output</strong> to copy the result to your clipboard.</li>
+        <li>If your JSON has errors, the tool will show the exact error message with position.</li>
+      </ul>
+    </div>
+    <div class="info-section">
+      <h2>About This Tool</h2>
+      <p>This JSON formatter and validator processes everything in your browser using the native <code>JSON.parse()</code> and <code>JSON.stringify()</code> methods. No data is sent to any server. It supports deeply nested structures, arrays, and all valid JSON data types. Ideal for debugging API responses, config files, and data payloads.</p>
+    </div>
+  </div>
+
+  <footer class="dtk-footer">
+    <p><a href="index.html">← Back to DevToolKit</a></p>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function toggleTheme() {
+      const h = document.documentElement, c = h.getAttribute('data-theme');
+      const n = c === 'dark' ? 'light' : 'dark';
+      h.setAttribute('data-theme', n); localStorage.setItem('dtk-theme', n);
+    }
+    (function(){ const s = localStorage.getItem('dtk-theme'); if(s) document.documentElement.setAttribute('data-theme', s); })();
+
+    function showToast(msg, type='success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = 'toast toast-' + type + ' show';
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function syntaxHighlight(json) {
+      json = json.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return json.replace(/("(\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function(match) {
+        let cls = 'syn-num';
+        if (/^"/.test(match)) { cls = /:$/.test(match) ? 'syn-key' : 'syn-str'; }
+        else if (/true|false/.test(match)) { cls = 'syn-bool'; }
+        else if (/null/.test(match)) { cls = 'syn-null'; }
+        return '<span class="' + cls + '">' + match + '</span>';
+      });
+    }
+
+    function getIndent() {
+      const v = document.getElementById('indent').value;
+      return v === '\\t' ? '\t' : parseInt(v);
+    }
+
+    function formatJSON() {
+      const input = document.getElementById('input').value.trim();
+      const output = document.getElementById('output');
+      const error = document.getElementById('error');
+      const status = document.getElementById('status');
+      const stats = document.getElementById('stats');
+      error.classList.add('hidden');
+      if (!input) { output.innerHTML = ''; status.innerHTML = ''; stats.innerHTML = ''; return; }
+      try {
+        const obj = JSON.parse(input);
+        const formatted = JSON.stringify(obj, null, getIndent());
+        output.innerHTML = syntaxHighlight(formatted);
+        status.innerHTML = '<span class="badge badge-success">✓ Valid</span>';
+        const keys = (JSON.stringify(obj).match(/"[^"]*"\s*:/g) || []).length;
+        stats.textContent = `${formatted.length} chars · ${formatted.split('\n').length} lines · ${keys} keys`;
+      } catch (e) {
+        output.innerHTML = '';
+        error.textContent = '✕ ' + e.message;
+        error.classList.remove('hidden');
+        status.innerHTML = '<span class="badge badge-danger">✕ Invalid</span>';
+        stats.innerHTML = '';
+      }
+    }
+
+    function minifyJSON() {
+      const input = document.getElementById('input').value.trim();
+      const output = document.getElementById('output');
+      const error = document.getElementById('error');
+      error.classList.add('hidden');
+      if (!input) return;
+      try {
+        const obj = JSON.parse(input);
+        const minified = JSON.stringify(obj);
+        output.textContent = minified;
+        document.getElementById('status').innerHTML = '<span class="badge badge-success">✓ Valid</span>';
+        document.getElementById('stats').textContent = `${minified.length} chars · 1 line (minified)`;
+      } catch (e) {
+        error.textContent = '✕ ' + e.message;
+        error.classList.remove('hidden');
+        document.getElementById('status').innerHTML = '<span class="badge badge-danger">✕ Invalid</span>';
+      }
+    }
+
+    function copyOutput() {
+      const output = document.getElementById('output');
+      const text = output.textContent;
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!'));
+    }
+
+    function clearAll() {
+      document.getElementById('input').value = '';
+      document.getElementById('output').innerHTML = '';
+      document.getElementById('error').classList.add('hidden');
+      document.getElementById('status').innerHTML = '';
+      document.getElementById('stats').innerHTML = '';
+    }
+
+    document.getElementById('input').addEventListener('input', formatJSON);
+  </script>
+</body>
+</html>

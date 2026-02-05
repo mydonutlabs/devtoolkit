@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevToolKit — Free Online Developer Tools</title>
+  <meta name="description" content="Free, fast, privacy-first browser-based developer tools. JSON formatter, Base64 encoder, UUID generator, hash generator, regex tester, and more. No sign-up required.">
+  <meta name="keywords" content="developer tools, online tools, JSON formatter, Base64 encoder, UUID generator, hash generator, regex tester, web development, free tools">
+  <meta name="author" content="DevToolKit">
+  <meta property="og:title" content="DevToolKit — Free Online Developer Tools">
+  <meta property="og:description" content="Fast, free, privacy-first browser-based developer utilities. Everything runs client-side.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .hero {
+      text-align: center;
+      padding: 3rem 0 2rem;
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+    }
+    .hero h1 .accent { color: var(--accent); }
+    .hero .subtitle {
+      font-size: 1.15rem;
+      max-width: 600px;
+      margin: 0 auto 1rem;
+    }
+    .hero-badges {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .hero-badge svg { flex-shrink: 0; }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .tool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .tool-card:hover {
+      border-color: var(--border-focus);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .tool-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .tool-card:hover::before { opacity: 1; }
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .tool-card h3 { font-size: 1.05rem; margin: 0; }
+    .tool-card p { color: var(--text-secondary); font-size: 0.875rem; margin: 0; line-height: 1.5; flex-grow: 1; }
+    .tool-card .tool-tag {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-top: 2.5rem;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 1.75rem; }
+      .tools-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="dtk-header">
+    <a href="index.html" class="dtk-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      DevToolKit
+    </a>
+    <div class="dtk-header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="dtk-container">
+    <div class="hero fade-in">
+      <h1>Developer Tools,<br><span class="accent">Instantly.</span></h1>
+      <p class="subtitle">Free, fast, privacy-first utilities that run entirely in your browser. No tracking. No sign-up. No server calls.</p>
+      <div class="hero-badges">
+        <span class="hero-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          100% Client-Side
+        </span>
+        <span class="hero-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Zero Latency
+        </span>
+        <span class="hero-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+          Mobile Friendly
+        </span>
+      </div>
+    </div>
+
+    <p class="section-title">Formatters & Validators</p>
+    <div class="tools-grid">
+      <a href="json-formatter.html" class="tool-card fade-in">
+        <div class="tool-icon" style="background: var(--warning-bg); color: var(--warning);">{ }</div>
+        <h3>JSON Formatter & Validator</h3>
+        <p>Paste JSON, get beautifully formatted output with syntax highlighting. Instantly validates and pinpoints errors.</p>
+        <span class="tool-tag">Format • Validate • Minify</span>
+      </a>
+      <a href="markdown-preview.html" class="tool-card fade-in">
+        <div class="tool-icon" style="background: var(--purple-bg); color: var(--purple);">M↓</div>
+        <h3>Markdown Preview</h3>
+        <p>Write Markdown on the left, see rendered HTML on the right. Live side-by-side preview as you type.</p>
+        <span class="tool-tag">Preview • Edit • Export</span>
+      </a>
+      <a href="regex-tester.html" class="tool-card fade-in">
+        <div class="tool-icon" style="background: var(--danger-bg); color: var(--danger);">/.*$/</div>
+        <h3>Regex Tester</h3>
+        <p>Test regular expressions against input text with real-time match highlighting and capture group details.</p>
+        <span class="tool-tag">Test • Match • Debug</span>
+      </a>
+    </div>
+
+    <p class="section-title">Encoders & Generators</p>
+    <div class="tools-grid">
+      <a href="base64.html" class="tool-card fade-in">
+        <div class="tool-icon" style="background: var(--accent-bg); color: var(--accent);">B64</div>
+        <h3>Base64 Encoder/Decoder</h3>
+        <p>Encode text to Base64 or decode Base64 back to plain text. Supports UTF-8 and binary-safe encoding.</p>
+        <span class="tool-tag">Encode • Decode</span>
+      </a>
+      <a href="url-encoder.html" class="tool-card fade-in">
+        <div class="tool-icon" style="background: var(--success-bg); color: var(--success);">%20</div>
+        <h3>URL Encoder/Decoder</h3>
+        <p>Encode special characters for URLs or decode percent-encoded strings back to readable text.</p>
+        <span class="tool-tag">Encode • Decode</span>
+      </a>
+      <a href="uuid-generator.html" class="tool-card fade-in">
+        <div class="tool-icon" style="background: var(--purple-bg); color: var(--purple);">ID</div>
+        <h3>UUID Generator</h3>
+        <p>Generate RFC 4122 version 4 UUIDs instantly. Create single or bulk UUIDs with one click.</p>
+        <span class="tool-tag">Generate • Bulk • Copy</span>
+      </a>
+      <a href="hash-generator.html" class="tool-card fade-in">
+        <div class="tool-icon" style="background: var(--warning-bg); color: var(--warning);">#</div>
+        <h3>Hash Generator</h3>
+        <p>Generate MD5, SHA-1, SHA-256, and SHA-512 hashes of any input text. Compare hashes side by side.</p>
+        <span class="tool-tag">MD5 • SHA-1 • SHA-256</span>
+      </a>
+      <a href="lorem-ipsum.html" class="tool-card fade-in">
+        <div class="tool-icon" style="background: var(--success-bg); color: var(--success);">Aa</div>
+        <h3>Lorem Ipsum Generator</h3>
+        <p>Generate placeholder text by paragraphs, sentences, or words. Classic Latin or alternative styles.</p>
+        <span class="tool-tag">Paragraphs • Sentences • Words</span>
+      </a>
+    </div>
+
+    <p class="section-title">Converters & Counters</p>
+    <div class="tools-grid">
+      <a href="color-converter.html" class="tool-card fade-in">
+        <div class="tool-icon" style="background: linear-gradient(135deg, #f85149, #58a6ff, #3fb950); color: #fff;">🎨</div>
+        <h3>Color Converter</h3>
+        <p>Convert colors between HEX, RGB, and HSL formats with a live visual preview and color picker.</p>
+        <span class="tool-tag">HEX • RGB • HSL</span>
+      </a>
+      <a href="word-counter.html" class="tool-card fade-in">
+        <div class="tool-icon" style="background: var(--accent-bg); color: var(--accent);">W#</div>
+        <h3>Word & Character Counter</h3>
+        <p>Count words, characters, sentences, and paragraphs. Estimates reading and speaking time.</p>
+        <span class="tool-tag">Words • Characters • Reading Time</span>
+      </a>
+    </div>
+
+    <div class="info-section">
+      <h2>Why DevToolKit?</h2>
+      <p>DevToolKit is a collection of free, open-source developer utilities that run entirely in your browser. No data ever leaves your machine — everything is processed client-side using JavaScript. We built these tools because developers deserve fast, reliable utilities without the bloat of sign-up forms, paywalls, or invasive tracking.</p>
+      <ul>
+        <li><strong>Privacy-first</strong> — Zero data transmission. Your input stays on your device.</li>
+        <li><strong>No dependencies</strong> — Each tool is a single HTML file. Download and use offline.</li>
+        <li><strong>Free forever</strong> — No premium tier. No limits. No ads.</li>
+        <li><strong>Open source</strong> — Inspect the code yourself. It's all right there in the page.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="dtk-footer">
+    <p>DevToolKit — Free developer tools, right in your browser.</p>
+    <p style="margin-top:0.3rem;">Built with ❤️ for developers everywhere.</p>
+  </footer>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('dtk-theme', next);
+    }
+    (function() {
+      const saved = localStorage.getItem('dtk-theme');
+      if (saved) document.documentElement.setAttribute('data-theme', saved);
+    })();
+  </script>
+</body>
+</html>

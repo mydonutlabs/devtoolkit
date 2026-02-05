@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regex Tester — DevToolKit</title>
+  <meta name="description" content="Free online regex tester. Test regular expressions against input text with real-time match highlighting, capture group details, and flag options.">
+  <meta name="keywords" content="regex tester, regular expression tester, regex match, regex debugger, regex validator, JavaScript regex, online regex">
+  <meta name="author" content="DevToolKit">
+  <meta property="og:title" content="Regex Tester — DevToolKit">
+  <meta property="og:description" content="Test regex patterns with real-time match highlighting and capture group display. Free, client-side, no tracking.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .regex-input-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: stretch;
+      margin-bottom: 1rem;
+    }
+    .regex-input-row .regex-field {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 0.75rem;
+      gap: 0.35rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .regex-input-row .regex-field:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-bg);
+    }
+    .regex-input-row .regex-field .slash {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      user-select: none;
+    }
+    .regex-input-row .regex-field input {
+      border: none;
+      background: none;
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      padding: 0.6rem 0;
+      outline: none;
+      width: 0;
+    }
+    .flags-group {
+      display: flex;
+      gap: 0;
+    }
+    .flag-btn {
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .flag-btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+    .flag-btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .flag-btn:not(:last-child) { border-right: none; }
+    .flag-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .flag-btn:hover:not(.active) { color: var(--text-primary); }
+
+    .test-input {
+      min-height: 180px;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.7;
+    }
+
+    .highlight-area {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.7;
+      min-height: 100px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      overflow-y: auto;
+      max-height: 300px;
+    }
+
+    .match-highlight {
+      background: rgba(88, 166, 255, 0.25);
+      border: 1px solid var(--accent);
+      border-radius: 3px;
+      padding: 0 2px;
+      color: var(--accent);
+    }
+    .match-highlight:nth-of-type(even) {
+      background: rgba(188, 140, 255, 0.25);
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    .matches-panel { margin-top: 1.5rem; }
+    .match-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .match-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+    .match-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .match-value {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+    .match-position {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .group-item {
+      display: flex;
+      gap: 0.75rem;
+      align-items: baseline;
+      padding: 0.2rem 0;
+      font-size: 0.85rem;
+    }
+    .group-name {
+      color: var(--purple);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .group-value {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+    .error-msg {
+      color: var(--danger);
+      background: var(--danger-bg);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      margin-top: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+    .no-matches {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 0.5rem 0;
+    }
+    .quick-ref {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .quick-ref-item {
+      display: flex;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      align-items: baseline;
+    }
+    .quick-ref-item code {
+      background: var(--bg-tertiary);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .quick-ref-item span { color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <header class="dtk-header">
+    <a href="index.html" class="dtk-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      DevToolKit
+    </a>
+    <div class="dtk-header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="dtk-container narrow">
+    <h1>Regex Tester</h1>
+    <p class="subtitle">Test regular expressions with real-time highlighting and capture group details.</p>
+
+    <div class="regex-input-row">
+      <div class="regex-field">
+        <span class="slash">/</span>
+        <input type="text" id="regexInput" placeholder="Enter regex pattern..." value="(\w+)@(\w+)\.(\w+)" spellcheck="false">
+        <span class="slash">/</span>
+      </div>
+      <div class="flags-group">
+        <button class="flag-btn active" data-flag="g" onclick="toggleFlag(this)">g</button>
+        <button class="flag-btn" data-flag="i" onclick="toggleFlag(this)">i</button>
+        <button class="flag-btn active" data-flag="m" onclick="toggleFlag(this)">m</button>
+        <button class="flag-btn" data-flag="s" onclick="toggleFlag(this)">s</button>
+      </div>
+    </div>
+
+    <div id="regexError" class="error-msg" style="display:none;"></div>
+
+    <div class="form-group">
+      <label for="testInput">Test String</label>
+      <textarea id="testInput" class="test-input" spellcheck="false" placeholder="Enter text to test against...">Contact us at hello@example.com or support@devtoolkit.io
+You can also reach admin@company.org for help.</textarea>
+    </div>
+
+    <label>Matches Highlighted</label>
+    <div id="highlighted" class="highlight-area"></div>
+
+    <div class="status-bar mt-2">
+      <span>Matches: <strong id="matchCount">0</strong></span>
+      <span>Groups per match: <strong id="groupCount">0</strong></span>
+      <span>Execution: <strong id="execTime">0ms</strong></span>
+    </div>
+
+    <div class="matches-panel" id="matchesPanel"></div>
+
+    <details class="info-section" style="border-top:none; margin-top:1.5rem; padding-top:0;">
+      <summary style="cursor:pointer; font-weight:600; color:var(--text-primary); font-size:1rem; margin-bottom:0.75rem;">Quick Reference</summary>
+      <div class="quick-ref">
+        <div class="quick-ref-item"><code>.</code> <span>Any character</span></div>
+        <div class="quick-ref-item"><code>\d</code> <span>Digit [0-9]</span></div>
+        <div class="quick-ref-item"><code>\w</code> <span>Word char [a-zA-Z0-9_]</span></div>
+        <div class="quick-ref-item"><code>\s</code> <span>Whitespace</span></div>
+        <div class="quick-ref-item"><code>^</code> <span>Start of string</span></div>
+        <div class="quick-ref-item"><code>$</code> <span>End of string</span></div>
+        <div class="quick-ref-item"><code>*</code> <span>0 or more</span></div>
+        <div class="quick-ref-item"><code>+</code> <span>1 or more</span></div>
+        <div class="quick-ref-item"><code>?</code> <span>0 or 1</span></div>
+        <div class="quick-ref-item"><code>{n,m}</code> <span>Between n and m</span></div>
+        <div class="quick-ref-item"><code>(abc)</code> <span>Capture group</span></div>
+        <div class="quick-ref-item"><code>(?:abc)</code> <span>Non-capture group</span></div>
+        <div class="quick-ref-item"><code>[abc]</code> <span>Character class</span></div>
+        <div class="quick-ref-item"><code>[^abc]</code> <span>Negated class</span></div>
+        <div class="quick-ref-item"><code>a|b</code> <span>Alternation</span></div>
+        <div class="quick-ref-item"><code>(?=abc)</code> <span>Lookahead</span></div>
+      </div>
+    </details>
+
+    <div class="info-section">
+      <h2>How to Use</h2>
+      <ul>
+        <li>Type your <strong>regex pattern</strong> in the input field (no surrounding slashes needed).</li>
+        <li>Toggle <strong>flags</strong> — <code>g</code> (global), <code>i</code> (case-insensitive), <code>m</code> (multiline), <code>s</code> (dotAll).</li>
+        <li>Enter your <strong>test string</strong> in the text area — matches highlight in real time.</li>
+        <li>View <strong>match details</strong> below, including capture groups and their positions.</li>
+        <li>Use the <strong>Quick Reference</strong> dropdown for common regex syntax.</li>
+      </ul>
+    </div>
+    <div class="info-section">
+      <h2>About This Tool</h2>
+      <p>Regular expressions are powerful pattern-matching tools used across programming languages for text search, validation, and transformation. This tester uses JavaScript's native <code>RegExp</code> engine, making it ideal for testing patterns destined for JS, Node.js, or browser environments. All processing happens in your browser — your test data never leaves your machine.</p>
+    </div>
+  </div>
+
+  <footer class="dtk-footer"><p><a href="index.html">← Back to DevToolKit</a></p></footer>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');const n=c==='dark'?'light':'dark';h.setAttribute('data-theme',n);localStorage.setItem('dtk-theme',n);}
+    (function(){const s=localStorage.getItem('dtk-theme');if(s)document.documentElement.setAttribute('data-theme',s);})();
+    function showToast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.className='toast toast-'+t+' show';setTimeout(()=>e.classList.remove('show'),2500);}
+
+    function toggleFlag(btn) {
+      btn.classList.toggle('active');
+      testRegex();
+    }
+
+    function getFlags() {
+      return Array.from(document.querySelectorAll('.flag-btn.active')).map(b => b.dataset.flag).join('');
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function testRegex() {
+      const pattern = document.getElementById('regexInput').value;
+      const testStr = document.getElementById('testInput').value;
+      const errorEl = document.getElementById('regexError');
+      const highlightEl = document.getElementById('highlighted');
+      const matchesPanel = document.getElementById('matchesPanel');
+      const flags = getFlags();
+
+      errorEl.style.display = 'none';
+
+      if (!pattern) {
+        highlightEl.innerHTML = escapeHtml(testStr);
+        document.getElementById('matchCount').textContent = '0';
+        document.getElementById('groupCount').textContent = '0';
+        document.getElementById('execTime').textContent = '0ms';
+        matchesPanel.innerHTML = '';
+        return;
+      }
+
+      let regex;
+      try {
+        regex = new RegExp(pattern, flags);
+      } catch (e) {
+        errorEl.textContent = '✕ ' + e.message;
+        errorEl.style.display = '';
+        highlightEl.innerHTML = escapeHtml(testStr);
+        matchesPanel.innerHTML = '';
+        document.getElementById('matchCount').textContent = '0';
+        document.getElementById('groupCount').textContent = '0';
+        return;
+      }
+
+      const startTime = performance.now();
+
+      // Collect all matches
+      const matches = [];
+      if (flags.includes('g')) {
+        let m;
+        let safety = 0;
+        while ((m = regex.exec(testStr)) !== null && safety < 10000) {
+          matches.push(m);
+          if (m[0].length === 0) regex.lastIndex++;
+          safety++;
+        }
+      } else {
+        const m = regex.exec(testStr);
+        if (m) matches.push(m);
+      }
+
+      const execTime = (performance.now() - startTime).toFixed(1);
+      document.getElementById('execTime').textContent = execTime + 'ms';
+      document.getElementById('matchCount').textContent = matches.length;
+      document.getElementById('groupCount').textContent = matches.length > 0 ? Math.max(0, matches[0].length - 1) : '0';
+
+      // Build highlighted text
+      if (matches.length === 0) {
+        highlightEl.innerHTML = escapeHtml(testStr);
+        matchesPanel.innerHTML = '<p class="no-matches">No matches found.</p>';
+        return;
+      }
+
+      let highlighted = '';
+      let lastIndex = 0;
+      matches.forEach(m => {
+        const start = m.index;
+        const end = start + m[0].length;
+        highlighted += escapeHtml(testStr.slice(lastIndex, start));
+        highlighted += '<span class="match-highlight">' + escapeHtml(m[0]) + '</span>';
+        lastIndex = end;
+      });
+      highlighted += escapeHtml(testStr.slice(lastIndex));
+      highlightEl.innerHTML = highlighted;
+
+      // Build match details
+      let detailsHtml = '';
+      matches.forEach((m, idx) => {
+        detailsHtml += `<div class="match-item">`;
+        detailsHtml += `<div class="match-item-header">`;
+        detailsHtml += `<span class="match-label">Match ${idx + 1}</span>`;
+        detailsHtml += `<span class="match-position">Index ${m.index}–${m.index + m[0].length}</span>`;
+        detailsHtml += `</div>`;
+        detailsHtml += `<div class="match-value">${escapeHtml(m[0])}</div>`;
+
+        // Capture groups
+        if (m.length > 1) {
+          for (let g = 1; g < m.length; g++) {
+            detailsHtml += `<div class="group-item">`;
+            detailsHtml += `<span class="group-name">Group ${g}</span>`;
+            detailsHtml += `<span class="group-value">${m[g] !== undefined ? escapeHtml(m[g]) : '<em style="color:var(--text-muted)">undefined</em>'}</span>`;
+            detailsHtml += `</div>`;
+          }
+        }
+        detailsHtml += `</div>`;
+      });
+      matchesPanel.innerHTML = detailsHtml;
+    }
+
+    document.getElementById('regexInput').addEventListener('input', testRegex);
+    document.getElementById('testInput').addEventListener('input', testRegex);
+
+    // Run on load
+    testRegex();
+  </script>
+</body>
+</html>

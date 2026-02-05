@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color Converter — DevToolKit</title>
+  <meta name="description" content="Free online color converter. Convert between HEX, RGB, and HSL color formats with a live visual preview swatch and color picker.">
+  <meta name="keywords" content="color converter, HEX to RGB, RGB to HSL, HSL to HEX, color picker, color tool, CSS colors, web colors">
+  <meta name="author" content="DevToolKit">
+  <meta property="og:title" content="Color Converter — DevToolKit">
+  <meta property="og:description" content="Convert colors between HEX, RGB, and HSL with live preview. Free, client-side, no tracking.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .color-layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .color-inputs { display: flex; flex-direction: column; gap: 1rem; }
+    .color-field {
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .color-field label { margin-bottom: 0; font-weight: 600; font-size: 0.9rem; }
+    .color-field input[type="text"] { font-family: var(--font-mono); }
+    .color-field .btn { flex-shrink: 0; }
+    .preview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+      position: sticky;
+      top: 80px;
+    }
+    .swatch {
+      width: 100%;
+      height: 180px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+      transition: background-color 150ms ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .swatch-label {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+    }
+    .native-picker {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      background: none;
+      padding: 2px;
+    }
+    .contrast-info {
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .contrast-swatch {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .contrast-box {
+      flex: 1;
+      padding: 0.5rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .css-output {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      margin-top: 1rem;
+      cursor: pointer;
+    }
+    @media (max-width: 768px) {
+      .color-layout { grid-template-columns: 1fr; }
+      .preview-card { position: static; order: -1; }
+      .swatch { height: 120px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="dtk-header">
+    <a href="index.html" class="dtk-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      DevToolKit
+    </a>
+    <div class="dtk-header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="dtk-container narrow">
+    <h1>Color Converter</h1>
+    <p class="subtitle">Convert between HEX, RGB, and HSL with a live visual preview.</p>
+
+    <div class="color-layout">
+      <div class="color-inputs">
+        <div class="card">
+          <div class="color-field">
+            <label>HEX</label>
+            <input type="text" id="hexInput" value="#58a6ff" placeholder="#58a6ff" spellcheck="false">
+            <button class="btn btn-sm btn-secondary" onclick="copyVal('hexInput')">Copy</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="color-field">
+            <label>RGB</label>
+            <input type="text" id="rgbInput" placeholder="rgb(88, 166, 255)" spellcheck="false">
+            <button class="btn btn-sm btn-secondary" onclick="copyVal('rgbInput')">Copy</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="color-field">
+            <label>HSL</label>
+            <input type="text" id="hslInput" placeholder="hsl(212, 100%, 67%)" spellcheck="false">
+            <button class="btn btn-sm btn-secondary" onclick="copyVal('hslInput')">Copy</button>
+          </div>
+        </div>
+
+        <div class="css-output" onclick="copyCss()" title="Click to copy all CSS values">
+          <div id="cssOutput">--color: #58a6ff; /* rgb(88, 166, 255) | hsl(212, 100%, 67%) */</div>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <div id="swatch" class="swatch" style="background:#58a6ff;" onclick="document.getElementById('picker').click()">
+          <span class="swatch-label" id="swatchLabel">#58a6ff</span>
+        </div>
+        <input type="color" id="picker" class="native-picker" value="#58a6ff">
+        <div class="contrast-info">
+          <strong>Contrast Preview</strong>
+          <div class="contrast-swatch">
+            <div class="contrast-box" id="contrastWhite" style="background:#58a6ff; color:#fff;">White</div>
+            <div class="contrast-box" id="contrastBlack" style="background:#58a6ff; color:#000;">Black</div>
+          </div>
+          <div id="contrastRatio" style="margin-top:0.5rem; font-family: var(--font-mono);">
+            White: 2.45:1 · Black: 8.57:1
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h2>How to Use</h2>
+      <ul>
+        <li>Enter a color in any format — <strong>HEX</strong> (e.g. <code>#ff6600</code>), <strong>RGB</strong> (e.g. <code>rgb(255, 102, 0)</code>), or <strong>HSL</strong> (e.g. <code>hsl(24, 100%, 50%)</code>).</li>
+        <li>The other formats update automatically, along with the live preview swatch.</li>
+        <li>Use the <strong>color picker</strong> below the swatch or click the swatch itself to pick a color visually.</li>
+        <li>Click <strong>Copy</strong> next to any field, or click the CSS output line to copy all values.</li>
+        <li>The contrast preview shows how white and black text looks against your color.</li>
+      </ul>
+    </div>
+    <div class="info-section">
+      <h2>About This Tool</h2>
+      <p>Colors in web development are expressed in multiple formats: HEX codes for CSS shorthand, RGB for programmatic manipulation, and HSL for intuitive hue/saturation/lightness adjustments. This converter handles all three with instant bidirectional conversion. It also calculates WCAG contrast ratios to help you ensure accessibility. Everything runs in your browser — no data is transmitted.</p>
+    </div>
+  </div>
+
+  <footer class="dtk-footer"><p><a href="index.html">← Back to DevToolKit</a></p></footer>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');const n=c==='dark'?'light':'dark';h.setAttribute('data-theme',n);localStorage.setItem('dtk-theme',n);}
+    (function(){const s=localStorage.getItem('dtk-theme');if(s)document.documentElement.setAttribute('data-theme',s);})();
+    function showToast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.className='toast toast-'+t+' show';setTimeout(()=>e.classList.remove('show'),2500);}
+
+    // ── Color Conversion Functions ──
+    function hexToRgb(hex) {
+      hex = hex.replace(/^#/, '');
+      if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+      if (hex.length !== 6) return null;
+      const n = parseInt(hex, 16);
+      if (isNaN(n)) return null;
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h, s, l = (max + min) / 2;
+      if (max === min) { h = s = 0; }
+      else {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+          case g: h = ((b - r) / d + 2) / 6; break;
+          case b: h = ((r - g) / d + 4) / 6; break;
+        }
+      }
+      return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+
+    function hslToRgb(h, s, l) {
+      h /= 360; s /= 100; l /= 100;
+      let r, g, b;
+      if (s === 0) { r = g = b = l; }
+      else {
+        const hue2rgb = (p, q, t) => {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1/6) return p + (q - p) * 6 * t;
+          if (t < 1/2) return q;
+          if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+          return p;
+        };
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        r = hue2rgb(p, q, h + 1/3);
+        g = hue2rgb(p, q, h);
+        b = hue2rgb(p, q, h - 1/3);
+      }
+      return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) };
+    }
+
+    function luminance(r, g, b) {
+      const [rs, gs, bs] = [r, g, b].map(c => {
+        c /= 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+    }
+
+    function contrastRatio(l1, l2) {
+      const lighter = Math.max(l1, l2);
+      const darker = Math.min(l1, l2);
+      return ((lighter + 0.05) / (darker + 0.05)).toFixed(2);
+    }
+
+    // ── Update UI ──
+    function updateFromRgb(r, g, b, source) {
+      const hex = rgbToHex(r, g, b);
+      const hsl = rgbToHsl(r, g, b);
+
+      if (source !== 'hex') document.getElementById('hexInput').value = hex;
+      if (source !== 'rgb') document.getElementById('rgbInput').value = `rgb(${r}, ${g}, ${b})`;
+      if (source !== 'hsl') document.getElementById('hslInput').value = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+
+      document.getElementById('swatch').style.background = hex;
+      document.getElementById('swatchLabel').textContent = hex;
+      document.getElementById('picker').value = hex;
+
+      document.getElementById('contrastWhite').style.background = hex;
+      document.getElementById('contrastBlack').style.background = hex;
+
+      const lum = luminance(r, g, b);
+      const whiteRatio = contrastRatio(1, lum);
+      const blackRatio = contrastRatio(lum, 0);
+      document.getElementById('contrastRatio').textContent = `White: ${whiteRatio}:1 · Black: ${blackRatio}:1`;
+
+      document.getElementById('cssOutput').textContent =
+        `--color: ${hex}; /* rgb(${r}, ${g}, ${b}) | hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%) */`;
+    }
+
+    // ── Parse Inputs ──
+    function parseHex() {
+      const val = document.getElementById('hexInput').value.trim();
+      const rgb = hexToRgb(val);
+      if (rgb) updateFromRgb(rgb.r, rgb.g, rgb.b, 'hex');
+    }
+
+    function parseRgb() {
+      const val = document.getElementById('rgbInput').value.trim();
+      const m = val.match(/^rgb\w?\s*\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i)
+             || val.match(/^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$/);
+      if (m) updateFromRgb(parseInt(m[1]), parseInt(m[2]), parseInt(m[3]), 'rgb');
+    }
+
+    function parseHsl() {
+      const val = document.getElementById('hslInput').value.trim();
+      const m = val.match(/^hsl\w?\s*\(\s*(\d{1,3})\s*,\s*(\d{1,3})%?\s*,\s*(\d{1,3})%?\s*\)$/i)
+             || val.match(/^(\d{1,3})\s*,\s*(\d{1,3})%?\s*,\s*(\d{1,3})%?$/);
+      if (m) {
+        const rgb = hslToRgb(parseInt(m[1]), parseInt(m[2]), parseInt(m[3]));
+        updateFromRgb(rgb.r, rgb.g, rgb.b, 'hsl');
+      }
+    }
+
+    // ── Event Listeners ──
+    document.getElementById('hexInput').addEventListener('input', parseHex);
+    document.getElementById('rgbInput').addEventListener('input', parseRgb);
+    document.getElementById('hslInput').addEventListener('input', parseHsl);
+    document.getElementById('picker').addEventListener('input', function() {
+      const rgb = hexToRgb(this.value);
+      if (rgb) updateFromRgb(rgb.r, rgb.g, rgb.b, 'picker');
+    });
+
+    function copyVal(id) {
+      navigator.clipboard.writeText(document.getElementById(id).value).then(() => showToast('Copied!'));
+    }
+    function copyCss() {
+      navigator.clipboard.writeText(document.getElementById('cssOutput').textContent).then(() => showToast('CSS copied!'));
+    }
+
+    // Initialize
+    parseHex();
+  </script>
+</body>
+</html>

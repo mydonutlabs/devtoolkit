@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UUID Generator — DevToolKit</title>
+  <meta name="description" content="Free online UUID v4 generator. Generate single or bulk RFC 4122 compliant UUIDs instantly. Copy to clipboard with one click.">
+  <meta name="keywords" content="UUID generator, GUID generator, UUID v4, random UUID, bulk UUID, RFC 4122, online UUID tool">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .uuid-display {
+      background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 1.25rem; font-family: var(--font-mono); font-size: 1.3rem; text-align: center;
+      letter-spacing: 0.05em; color: var(--accent); cursor: pointer; transition: all var(--transition);
+      user-select: all; word-break: break-all;
+    }
+    .uuid-display:hover { border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--accent-bg); }
+    .options-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
+    .options-row label { margin-bottom: 0; }
+    .bulk-output {
+      background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 1rem; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.8;
+      max-height: 400px; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+    }
+    .uuid-line { cursor: pointer; padding: 0.15rem 0.4rem; border-radius: 3px; transition: background var(--transition); }
+    .uuid-line:hover { background: var(--accent-bg); }
+    .format-options { display: flex; gap: 0; }
+    .format-opt {
+      padding: 0.35rem 0.75rem; border: 1px solid var(--border); background: var(--bg-tertiary);
+      color: var(--text-secondary); cursor: pointer; font-size: 0.8rem; font-family: var(--font-sans); transition: all var(--transition);
+    }
+    .format-opt:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+    .format-opt:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .format-opt.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="dtk-header">
+    <a href="index.html" class="dtk-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      DevToolKit
+    </a>
+    <div class="dtk-header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="dtk-container narrow">
+    <h1>UUID Generator</h1>
+    <p class="subtitle">Generate RFC 4122 version 4 UUIDs — single or bulk.</p>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+        <label style="margin:0;">Your UUID</label>
+        <div class="format-options">
+          <button class="format-opt active" onclick="setFormat('standard',this)">Standard</button>
+          <button class="format-opt" onclick="setFormat('upper',this)">UPPER</button>
+          <button class="format-opt" onclick="setFormat('nodash',this)">No Dashes</button>
+          <button class="format-opt" onclick="setFormat('braces',this)">{ Braces }</button>
+        </div>
+      </div>
+      <div class="uuid-display" id="singleUuid" onclick="copySingle()" title="Click to copy"></div>
+      <div class="btn-group mt-2" style="justify-content:center;">
+        <button class="btn btn-primary btn-lg" onclick="generateSingle()">⟳ Generate New</button>
+        <button class="btn btn-secondary" onclick="copySingle()">Copy</button>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <h2>Bulk Generate</h2>
+      <div class="options-row">
+        <div>
+          <label>Count</label>
+          <input type="number" id="bulkCount" value="10" min="1" max="1000" style="width:100px;">
+        </div>
+        <div>
+          <label>Separator</label>
+          <select id="separator" style="width:120px;">
+            <option value="newline">Newline</option>
+            <option value="comma">Comma</option>
+            <option value="json">JSON Array</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="generateBulk()" style="align-self:flex-end;">Generate</button>
+        <button class="btn btn-secondary" onclick="copyBulk()" style="align-self:flex-end;">Copy All</button>
+      </div>
+      <div id="bulkOutput" class="bulk-output"></div>
+    </div>
+
+    <div class="info-section">
+      <h2>How to Use</h2>
+      <ul>
+        <li>Click <strong>Generate New</strong> to create a single UUID v4.</li>
+        <li>Click the UUID itself to copy it instantly.</li>
+        <li>Choose a format: standard, uppercase, no dashes, or with braces.</li>
+        <li>Use <strong>Bulk Generate</strong> to create up to 1,000 UUIDs at once.</li>
+        <li>Choose your separator: newline, comma, or JSON array format.</li>
+      </ul>
+    </div>
+    <div class="info-section">
+      <h2>About This Tool</h2>
+      <p>UUID (Universally Unique Identifier) v4 uses random or pseudo-random numbers as the source. Each UUID is 128 bits long and is virtually guaranteed to be unique. UUIDs are used in databases, distributed systems, session tokens, and anywhere you need a unique identifier without a central authority. This generator uses the browser's <code>crypto.getRandomValues()</code> for cryptographically strong randomness.</p>
+    </div>
+  </div>
+
+  <footer class="dtk-footer"><p><a href="index.html">← Back to DevToolKit</a></p></footer>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');const n=c==='dark'?'light':'dark';h.setAttribute('data-theme',n);localStorage.setItem('dtk-theme',n);}
+    (function(){const s=localStorage.getItem('dtk-theme');if(s)document.documentElement.setAttribute('data-theme',s);})();
+    function showToast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.className='toast toast-'+t+' show';setTimeout(()=>e.classList.remove('show'),2500);}
+
+    let format = 'standard';
+
+    function uuidv4() {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+    }
+
+    function applyFormat(uuid) {
+      switch (format) {
+        case 'upper': return uuid.toUpperCase();
+        case 'nodash': return uuid.replace(/-/g, '');
+        case 'braces': return `{${uuid}}`;
+        default: return uuid;
+      }
+    }
+
+    function setFormat(f, btn) {
+      format = f;
+      document.querySelectorAll('.format-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('singleUuid').textContent = applyFormat(document.getElementById('singleUuid').dataset.raw || uuidv4());
+    }
+
+    function generateSingle() {
+      const raw = uuidv4();
+      const el = document.getElementById('singleUuid');
+      el.dataset.raw = raw;
+      el.textContent = applyFormat(raw);
+    }
+
+    function copySingle() {
+      const t = document.getElementById('singleUuid').textContent;
+      navigator.clipboard.writeText(t).then(() => showToast('UUID copied!'));
+    }
+
+    function generateBulk() {
+      const count = Math.min(Math.max(parseInt(document.getElementById('bulkCount').value) || 10, 1), 1000);
+      const sep = document.getElementById('separator').value;
+      const uuids = Array.from({length: count}, () => applyFormat(uuidv4()));
+      const output = document.getElementById('bulkOutput');
+      if (sep === 'json') {
+        output.textContent = JSON.stringify(uuids, null, 2);
+      } else if (sep === 'comma') {
+        output.textContent = uuids.join(', ');
+      } else {
+        output.innerHTML = uuids.map(u => `<span class="uuid-line" onclick="navigator.clipboard.writeText('${u}');showToast('Copied!')">${u}</span>`).join('\n');
+      }
+    }
+
+    function copyBulk() {
+      const t = document.getElementById('bulkOutput').textContent;
+      if (!t) return;
+      navigator.clipboard.writeText(t).then(() => showToast('All UUIDs copied!'));
+    }
+
+    generateSingle();
+    generateBulk();
+  </script>
+</body>
+</html>
